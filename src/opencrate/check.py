@@ -163,6 +163,8 @@ def shape(kit: Kit, err) -> None:
         err(f"parts.yaml: {U.list_key} should be a list of {{{U.key}: N, name, rows}}")
     else:
         for x in pu:
+            if "rows" not in x:
+                err(f"parts.yaml: {U.key} {x.get(U.key)!r} needs rows (a list of parts; [] if none)")
             rows = x.get("rows") or []
             if not a_list(rows) or not all(isinstance(r, dict) for r in rows):
                 err(f"parts.yaml: {U.key} {x.get(U.key)!r} rows should be a list of parts")
@@ -358,6 +360,8 @@ def run(root: Path | str = ".", today: date | None = None, checks: list | None =
     fmap: dict[str, dict] = {}
     for f in kit.features:
         fid = f.get("id", "?")
+        if not isinstance(f.get("id"), str) or not f["id"]:
+            err(f"features.yaml: a feature needs an id (box {f.get(key)!r})")
         if fid in fmap:
             err(f"features.yaml: {fid} is listed twice")
         if f.get("status") not in STATUS:

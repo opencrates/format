@@ -548,3 +548,13 @@ def test_skip_after_a_docstring_still_skips(crate):
 def test_a_skipped_test_class_is_skipped(crate):
     write_bench(crate, "import pytest\n\nclass TestFit:\n    pytestmark = pytest.mark.skip(reason='x')\n\n    def test_fit(self):\n        pass\n")
     has(errors(crate), "names bench test test_fit")
+
+
+def test_a_unit_in_parts_yaml_needs_rows(crate):
+    edit(parts(crate), lambda d: d["boxes"][0].pop("rows"))
+    has(errors(crate), "needs rows")
+
+
+def test_a_feature_needs_an_id(crate):
+    edit(crate / "kit/features.yaml", lambda d: d["features"].append({"box": 1, "status": "planned"}))
+    has(errors(crate), "a feature needs an id")

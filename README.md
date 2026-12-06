@@ -37,7 +37,7 @@ Pin a release as a dev dependency, so every crate moves to a new version on purp
 
 ```toml
 [dependency-groups]
-dev = ["opencrate @ git+https://github.com/opencrates/format@v1.0.0"]
+dev = ["opencrate @ git+https://github.com/opencrates/format@v1.0.1"]
 ```
 
 In CI, before building the site:
