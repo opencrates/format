@@ -67,11 +67,11 @@ def test_card(crate):
 
 def test_status_line_from_guides(crate):
     edit(crate / "kit/crate.yaml", lambda d: d.update(status="live"))
-    assert status_line(load(crate)) == "Boxes 1–12 being written"
+    assert status_line(load(crate)) == "Boxes 1–12 under development"
     edit(crate / "kit/boxes/01-box-1.yaml", lambda d: d["guide"].update(status="draft"))
     edit(crate / "kit/boxes/02-box-2.yaml", lambda d: d["guide"].update(status="ready"))
     edit(crate / "kit/boxes/04-box-4.yaml", lambda d: d["guide"].update(status="draft"))
-    assert status_line(load(crate)) == "Box 2 family-tested; Boxes 1 and 4 ready to try; boxes 3 and 5–12 being written"
+    assert status_line(load(crate)) == "Box 2 family-tested; Boxes 1 and 4 ready to try; boxes 3 and 5–12 under development"
     edit(crate / "kit/boxes/03-box-3.yaml", lambda d: d["guide"].update(status="ready"))
     edit(crate / "kit/boxes/06-box-6.yaml", lambda d: d["guide"].update(status="ready"))
     assert status_line(load(crate)).startswith("Boxes 2, 3 and 6 family-tested;")

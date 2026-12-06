@@ -25,7 +25,7 @@ def _span(word: str, plural: str, ns: list[int]) -> str:
 
 
 def status_line(kit: Kit) -> str:
-    """Honest status from the guides: which units are family-tested, which are ready to try, which are being written."""
+    """Honest status from the guides: which units are family-tested, which are ready to try, which are under development."""
     if kit.crate.get("status_line"):
         return kit.crate["status_line"]
     if kit.crate.get("status") in STATUS_TEXT:
@@ -40,7 +40,7 @@ def status_line(kit: Kit) -> str:
     if by["draft"]:
         out.append(f"{_span(U.name, U.plural, by['draft'])} ready to try")
     if by["not-written"]:
-        out.append(f"{_span(U.name, U.plural, by['not-written']).lower() if out else _span(U.name, U.plural, by['not-written'])} being written")
+        out.append(f"{_span(U.name, U.plural, by['not-written']).lower() if out else _span(U.name, U.plural, by['not-written'])} under development")
     return "; ".join(out)
 
 

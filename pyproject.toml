@@ -1,6 +1,6 @@
 [project]
 name = "opencrate"
-version = "1.1.0"
+version = "1.1.1"
 description = "The Open Crate format: sync check, crate card and starter for open-source build crates for kids"
 readme = "README.md"
 license = "MIT"

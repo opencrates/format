@@ -37,7 +37,7 @@ Pin a release as a dev dependency, so every crate moves to a new version on purp
 
 ```toml
 [dependency-groups]
-dev = ["opencrate @ git+https://github.com/opencrates/format@v1.1.0"]
+dev = ["opencrate @ git+https://github.com/opencrates/format@v1.1.1"]
 ```
 
 In CI, before building the site:
@@ -60,6 +60,9 @@ the new check against the crate, so a new rule shows up as a failing pull reques
 `spec:` in crate.yaml only changes for a change that could break a crate that passed before.
 
 ## Changes
+
+**1.1.1.** A crate card's status line says "under development" (it used to say "being written") for units whose
+guides aren't written yet. No change to `spec` or to any check.
 
 **1.1.0.** New in `opencrate`: `opencrate.review` and `opencrate.disclaimer`, so crates stop copying review mode
 and the fine print into their own builders. Four checks turn real crashes and inconsistencies into errors, with no
