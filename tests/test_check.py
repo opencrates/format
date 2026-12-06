@@ -124,6 +124,12 @@ def test_stale_quote_warns(crate):
     has(warnings(crate), "quoted 2026-09-01, more than 60 days ago")
 
 
+def test_stale_quote_warns_for_every_status_with_a_date(crate):
+    for status in ("test", "est"):
+        edit(parts(crate), lambda d: row(d).update(price_status=status, quoted="2026-09-01"))
+        has(warnings(crate), "quoted 2026-09-01, more than 60 days ago")
+
+
 def test_test_part_needs_bench_when_asked(crate):
     edit(crate / "kit/crate.yaml", lambda d: d["rules"].update(test_needs_bench=True))
     edit(parts(crate), lambda d: row(d).update(price_status="test"))
@@ -480,7 +486,13 @@ def test_links_everywhere(crate):
     has(errors(crate), "b01-example manual should start with https://")
     edit(parts(crate), lambda d: row(d).pop("manual"))
     edit(box1(crate), lambda d: d["page"].update(video=["https://ok", "http://bad"]))
-    has(errors(crate), "page.video should be an https:// link")
+    has(errors(crate), "page.video should be one https:// link, not a list")
+    edit(box1(crate), lambda d: d["page"].pop("video"))
+    edit(parts(crate), lambda d: row(d).update(link=["https://ok"]))
+    has(errors(crate), "b01-example link should be one https:// link, not a list")
+    edit(parts(crate), lambda d: row(d).pop("link"))
+    add_feature(crate, manual=["https://ok"])
+    has(errors(crate), "glow manual should be one https:// link, not a list")
 
 
 def test_feature_path_outside_repo(crate):
@@ -488,10 +500,11 @@ def test_feature_path_outside_repo(crate):
     has(errors(crate), "path ../../../etc/passwd is outside the repo")
 
 
-def test_part_bought_early_arrives_early(crate):
+def test_part_bought_early_does_not_arrive_early(crate):
+    """buy_with only changes which order a part is bought in; the part still arrives with its own unit's box."""
     edit(parts(crate), lambda d: d["boxes"][2]["rows"].append({**row(d), "id": "b03-z", "buy_with": 1}))
     with_step(crate, parts=["b01-example", "b03-z"])
-    assert errors(crate) == []
+    has(errors(crate), "b03-z, which doesn't arrive until box 3")
 
 
 # ---- found by the Codex review of the format ----
@@ -558,3 +571,31 @@ def test_a_unit_in_parts_yaml_needs_rows(crate):
 def test_a_feature_needs_an_id(crate):
     edit(crate / "kit/features.yaml", lambda d: d["features"].append({"box": 1, "status": "planned"}))
     has(errors(crate), "a feature needs an id")
+
+
+def test_ready_guide_cant_use_a_part_whose_bench_test_hasnt_passed(crate):
+    bench_yaml(crate)
+    edit(parts(crate), lambda d: row(d).update(bench=["fits"]))
+    with_step(crate)
+    has(warnings(crate), "b01-s01: uses b01-example, whose bench test fits hasn't passed yet")
+    edit(box1(crate), lambda d: d["guide"].update(status="ready"))
+    has(errors(crate), "uses b01-example, whose bench test fits hasn't passed yet")
+    bench_yaml(crate, status="passed", result="It fits")
+    assert errors(crate) == []
+
+
+def test_nested_bench_names_are_reported_not_a_crash(crate):
+    edit(parts(crate), lambda d: row(d).update(bench=[["fits"]]))
+    has(errors(crate), "bench should be a list of test names")
+    edit(parts(crate), lambda d: row(d).pop("bench"))
+    with_step(crate, parts=[["b01-example"]], bench=[["x"]], features=[{"a": 1}])
+    has(errors(crate), "parts should be a list of names")
+    has(errors(crate), "bench should be a list of names")
+
+
+def test_a_feature_row_has_to_keep_its_links_https_and_single(crate):
+    add_feature(crate)
+    edit(parts(crate), lambda d: d["boxes"][0]["rows"].append({"feature": "glow", "link": ["https://example.org"]}))
+    has(errors(crate), "feature row glow link should be one https:// link, not a list")
+    edit(parts(crate), lambda d: d["boxes"][0]["rows"][-1].update(link="http://example.org"))
+    has(errors(crate), "feature row glow link should start with https://")

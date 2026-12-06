@@ -36,6 +36,7 @@ units (default 12), numbered from 1, and each MUST have exactly one unit file an
 | `kit/bench.yaml` | no | checks on a real build ("does the camera fit the enclosure?") |
 | `bench/test_*.py` | no | bench tests as pytest functions |
 | `kit/ranks.yaml` | no | ranks grouping the units (Rookie: 1–3 ...) |
+| `kit/disclaimer.yaml` | no | the one fine-print notice shown beside the shopping lists (section 11) |
 
 Every fact lives in one of these files. Pages, books and `crate.json` are generated from them; nobody edits
 generated output by hand.
@@ -86,11 +87,11 @@ missions:
     job: The computer
     price: 110                    # a number, 0 or more
     price_status: ok              # ok (checked at a store) | test (price checked, fit unproven) | est (estimate)
-    quoted: '2026-11-27'          # MUST for the statuses in rules.quoted_for; warns after rules.stale_days
+    quoted: '2026-11-27'          # MUST for the statuses in rules.quoted_for; any quote warns after rules.stale_days
     kind: part                    # part (in the box) | optional (an extra) | shipping
     store: pishop                 # MUST be a key of stores
-    link: https://...             # https only
-    buy_with: 1                   # optional: order it with an earlier unit's box
+    link: https://...             # one https link, never a list
+    buy_with: 1                   # optional: order it with an earlier unit's box (it still arrives with its own unit)
     bench: [camera-fit]           # optional: bench tests that prove the fit
     days: [5, 10]                 # optional: overrides the store's delivery days
   - feature: sunrise-alarm        # a row that shows a software feature; MUST belong to this unit
@@ -129,7 +130,10 @@ guide:
 - A `ready` guide MUST NOT have `verify:` notes, rely on a planned feature, or rely on a bench test in
   `kit/bench.yaml` that hasn't passed. In a `draft` these are warnings.
 - Text in the fields named by `rules.no_markup` MUST be plain words: pages show it as HTML.
-- Any `link`, `url`, `manual` or `video` field MUST be an https:// link.
+- Any `link`, `url`, `manual` or `video` field MUST be one https:// link, not a list of them.
+- A step MUST only use a part from its own unit or an earlier one. `buy_with` changes which order a part is bought
+  in, not when it arrives. A `ready` guide MUST NOT use a part whose own `bench:` tests (in `kit/bench.yaml`)
+  haven't all passed; in a `draft` that is a warning.
 
 ## 6. `kit/features.yaml`
 
@@ -165,7 +169,7 @@ A step's or part's `bench:` names resolve against either:
 | `feature_paths` | none | `always` or `built`: when a feature MUST have `path:` |
 | `quoted_for` | [ok] | price statuses that MUST have a quote date |
 | `test_needs_bench` | false | a `test` part MUST name the bench test that proves its fit |
-| `stale_days` | 60 | an `ok` price older than this warns |
+| `stale_days` | 60 | a quoted price (any status) older than this many days warns |
 | `no_markup` | name, page, guide | unit fields shown as HTML |
 | `markup_chars` | `` <>` `` | characters that count as markup there (any HTML entity always does) |
 
@@ -182,7 +186,18 @@ category, pitch, ages, accent, status and status line, unit name and count, curr
 facts, what data leaves the home, maintainer, licenses, site and repo. A crate SHOULD publish it next to its
 site so the hub's card is never copied by hand.
 
-## 11. Privacy
+## 11. `kit/disclaimer.yaml` and review mode
+
+`kit/disclaimer.yaml` (optional) holds the crate's one fine-print notice: `age:` (like `10 and up`) and `text:`,
+plain words in which `{age}` is filled in from `age` and nothing else in braces is allowed. The crate's guide shows
+it once beside the shopping lists and never on a kid's page (`opencrate.disclaimer.disclaimer_html`).
+
+Every generated page SHOULD carry the review-mode loader (`opencrate.review.with_review_loader`): a tiny script that
+does nothing for visitors, and after a page is opened once with `?edit` loads the hub's `review.js`, which files
+notes as a GitHub issue on `repo` (kit/crate.yaml). It tells review.js which kit file each page's words come from,
+so fixes land in `kit/`, never in the generated site.
+
+## 12. Privacy
 
 - A crate MUST NOT publish any family's location, names or contact details, in the repo, its issues or its
   commits.
@@ -192,7 +207,7 @@ site so the hub's card is never copied by hand.
   a built site (`--site site/dist`, which has to exist). It prints the word masked, in file names too.
 - `data` in crate.yaml MUST say honestly what leaves the home.
 
-## 12. Words
+## 13. Words
 
 In everything families read: a grown-up **makes** the crate (orders, prints, packs); the kid **builds** what's in
 it; someone **designs** a crate. Crates SHOULD test their own pages for this.

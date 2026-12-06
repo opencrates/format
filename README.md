@@ -37,7 +37,7 @@ Pin a release as a dev dependency, so every crate moves to a new version on purp
 
 ```toml
 [dependency-groups]
-dev = ["opencrate @ git+https://github.com/opencrates/format@v1.0.1"]
+dev = ["opencrate @ git+https://github.com/opencrates/format@v1.1.0"]
 ```
 
 In CI, before building the site:
@@ -58,6 +58,19 @@ app's mission manifests, levels, logbook and kiosk this way).
 **Updates.** Releases are tagged `vX.Y.Z`. To move a crate up, change the tag and run `uv lock`; its CI then runs
 the new check against the crate, so a new rule shows up as a failing pull request, never as a surprise on `main`.
 `spec:` in crate.yaml only changes for a change that could break a crate that passed before.
+
+## Changes
+
+**1.1.0.** New in `opencrate`: `opencrate.review` and `opencrate.disclaimer`, so crates stop copying review mode
+and the fine print into their own builders. Four checks turn real crashes and inconsistencies into errors, with no
+change to `spec`:
+
+- a step can't use a part from a later unit: `buy_with` changes the order a part is bought in, not when it arrives;
+- a `ready` guide can't use a part whose own `bench:` tests haven't passed (a warning in a `draft`);
+- a `link`, `url`, `manual` or `video` that is a list is an error (page builders show one link);
+- the stale-quote warning covers every quoted price, not only `ok` ones.
+
+**1.0.1.** A parts.yaml unit needs `rows` and a feature needs an `id`.
 
 ## Work on it
 

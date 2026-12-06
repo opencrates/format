@@ -14,6 +14,7 @@ import re
 from datetime import date
 from pathlib import Path
 
+from . import disclaimer
 from .kit import DEFAULT_RULES, SPEC, Kit, load
 
 STATUS = ("planned", "built", "bench-tested", "family-tested")
@@ -42,18 +43,22 @@ LINK_KEYS = ("link", "url", "manual", "video")
 
 
 def links(v, path=""):
-    """(field, value) for every link-like field anywhere in v, including each item of a list of links."""
+    """(field, value) for every link-like field anywhere in v. A value is one link; a list of them is a mistake
+    (the crates' page builders show a link as one string), so callers report it with link_is_list."""
     if isinstance(v, dict):
         for k, x in v.items():
             if k in LINK_KEYS:
-                for item in (x if isinstance(x, list) else [x]):
-                    if item is not None:
-                        yield f"{path}{k}", item
+                if x is not None:
+                    yield f"{path}{k}", x
             else:
                 yield from links(x, f"{path}{k}.")
     elif isinstance(v, list):
         for x in v:
             yield from links(x, path)
+
+
+def link_is_list(url) -> bool:
+    return isinstance(url, (list, tuple, dict))
 
 
 def strings(v):
@@ -139,6 +144,11 @@ def shape(kit: Kit, err) -> None:
             err(f"crate.yaml: rules.{k} should be a whole number, {minimum} or more")
     if not isinstance(rules.get("test_needs_bench", False), bool):
         err("crate.yaml: rules.test_needs_bench should be true or false")
+    try:
+        for msg in disclaimer.problems(disclaimer.read(kit.root)) if (kit.root / "kit" / "disclaimer.yaml").exists() else []:
+            err(msg)
+    except ValueError as x:
+        err(str(x))
     if not isinstance(c.get("licenses", {}) or {}, dict):
         err("crate.yaml: licenses should be {code: MIT, content: CC-BY-SA-4.0}")
     R = kit.rules
@@ -289,6 +299,7 @@ def run(root: Path | str = ".", today: date | None = None, checks: list | None =
     if not kit.parts.get("currency"):
         err("parts.yaml: needs a currency, like USD")
     part_unit: dict[str, int] = {}
+    part_bench: dict[str, list] = {}
     feature_rows: list[tuple[str, int]] = []
     for pm in kit.parts_units:
         n = n_of(pm)
@@ -296,6 +307,11 @@ def run(root: Path | str = ".", today: date | None = None, checks: list | None =
             if "feature" in row:
                 if "id" in row:
                     err(f"parts.yaml: a row that names a feature can't also be a part ({row['id']})")
+                for k, url in links(row):
+                    if link_is_list(url):
+                        err(f"parts.yaml: feature row {row['feature']} {k} should be one https:// link, not a list")
+                    elif not str(url).startswith("https://"):
+                        err(f"parts.yaml: feature row {row['feature']} {k} should start with https://")
                 feature_rows.append((row["feature"], n))
                 continue
             pid = row.get("id", "?")
@@ -303,15 +319,16 @@ def run(root: Path | str = ".", today: date | None = None, checks: list | None =
                 err(f"parts.yaml: part id {pid} is used twice")
             if whole(n) and not str(pid).startswith(f"{U.id(n)}-"):
                 err(f"parts.yaml: {pid} is listed under {word} {n}; ids start with {U.id(n)}-")
-            bwv = row.get("buy_with")
-            part_unit[pid] = bwv if whole(bwv) and whole(n) and 1 <= bwv < n else n      # when it arrives
+            part_unit[pid] = n               # a part arrives with its own unit's box; buy_with only changes the order
             if row.get("kind") not in ROW_KINDS:
                 err(f"parts.yaml: {pid} kind should be {one_of(ROW_KINDS)}; without it the part counts nowhere")
             for k in ("name", "model"):
                 if not isinstance(row.get(k), str) or (k == "name" and not row[k]):
                     err(f"parts.yaml: {pid} needs a {k}" + (" ('' if there's none)" if k == "model" else ""))
             for k, url in links(row):
-                if not str(url).startswith("https://"):
+                if link_is_list(url):
+                    err(f"parts.yaml: {pid} {k} should be one https:// link, not a list")
+                elif not str(url).startswith("https://"):
                     err(f"parts.yaml: {pid} {k} should start with https://")
             bw = row.get("buy_with")
             if bw is not None and not (whole(bw) and whole(n) and 1 <= bw < n):
@@ -333,15 +350,16 @@ def run(root: Path | str = ".", today: date | None = None, checks: list | None =
                 except ValueError:
                     err(f"parts.yaml: {pid} quoted date {q!r} should look like 2026-11-24")
                 else:
-                    if ps == "ok" and (today - when).days > R["stale_days"]:
+                    if (today - when).days > R["stale_days"]:
                         warn(f"parts.yaml: {pid} price was quoted {q}, more than {R['stale_days']} days ago")
-            if not a_list(row.get("bench", [])):
-                err(f"parts.yaml: {pid} bench should be a list, like [camera]")
+            if not a_list(row.get("bench", [])) or not all(isinstance(b, str) for b in row.get("bench", [])):
+                err(f"parts.yaml: {pid} bench should be a list of test names, like [camera]")
             else:
                 if ps == "test" and R["test_needs_bench"] and not row.get("bench"):
                     err(f"parts.yaml: {pid}'s fit is still being tested; name the bench test that will prove it")
                 for b in row.get("bench", []):
                     bench_ok(b, f"parts.yaml: {pid}", None)
+                part_bench[pid] = list(row.get("bench") or [])
             days = row.get("days")
             if days is not None and not (a_list(days) and len(days) == 2 and all(whole(d) for d in days) and 0 <= days[0] <= days[1]):
                 err(f"parts.yaml: {pid} days should be [fewest, most]")
@@ -379,7 +397,9 @@ def run(root: Path | str = ".", today: date | None = None, checks: list | None =
                 err(f"features.yaml: {fid} is marked {f.get('status')} but {f['path']} isn't in the repo")
         fmap[fid] = f
         for k, url in links({k: x for k, x in f.items() if not k.startswith("_")}):
-            if not str(url).startswith("https://"):
+            if link_is_list(url):
+                err(f"features.yaml: {fid} {k} should be one https:// link, not a list")
+            elif not str(url).startswith("https://"):
                 err(f"features.yaml: {fid} {k} should start with https://")
     for fid, n in feature_rows:
         if fid not in fmap:
@@ -481,12 +501,18 @@ def run(root: Path | str = ".", today: date | None = None, checks: list | None =
                 if not a_list(v):
                     err(f"{where} {sid}: {k} should be a list")
                     v = []
+                if not all(isinstance(x, str) for x in v):
+                    err(f"{where} {sid}: {k} should be a list of names (text)")
+                    v = [x for x in v if isinstance(x, str)]
                 lists[k] = v
             for pid in lists["parts"]:
                 if pid not in part_unit:
                     err(f"{where} {sid}: uses part {pid}, which parts.yaml doesn't have")
                 elif whole(part_unit[pid]) and part_unit[pid] > n:
                     err(f"{where} {sid}: uses {pid}, which doesn't arrive until {word} {part_unit[pid]}")
+                for t in part_bench.get(pid, []):
+                    if t not in tests and t in bench and bench[t].get("status") != "passed":
+                        (err if ready else warn)(f"{where} {sid}: uses {pid}, whose bench test {t} hasn't passed yet")
                 used.add(pid)
             for fid in lists["features"]:
                 if fid not in fmap:
@@ -506,7 +532,9 @@ def run(root: Path | str = ".", today: date | None = None, checks: list | None =
                 err(f"{where}: part {pid} is in the box but no guide step uses it")
 
         for k, url in links({k: x for k, x in m.items() if not k.startswith("_")}):
-            if not str(url).startswith("https://"):
+            if link_is_list(url):
+                err(f"{where}: {k} should be one https:// link, not a list")
+            elif not str(url).startswith("https://"):
                 err(f"{where}: {k} should be an https:// link")
 
         # kit text is shown on pages as HTML: plain words only, never markup
