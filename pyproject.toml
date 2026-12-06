@@ -1,0 +1,25 @@
+[project]
+name = "opencrate"
+version = "1.0.0"
+description = "The Open Crate format: sync check, crate card and starter for open-source build crates for kids"
+readme = "README.md"
+license = "MIT"
+requires-python = ">=3.11"
+dependencies = ["pyyaml>=6.0"]
+
+[project.scripts]
+opencrate = "opencrate.cli:main"
+
+[project.urls]
+Homepage = "https://opencrates.org"
+Source = "https://github.com/opencrates/format"
+
+[build-system]
+requires = ["hatchling>=1.27"]
+build-backend = "hatchling.build"
+
+[dependency-groups]
+dev = ["pytest>=8", "pytest-cov>=6"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
