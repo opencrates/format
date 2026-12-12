@@ -56,4 +56,4 @@ def disclaimer_text(root: Path | str) -> str | None:
 def disclaimer_html(root: Path | str) -> str:
     """The fine print as a paragraph for the crate guide ('' if the crate has no kit/disclaimer.yaml)."""
     text = disclaimer_text(root)
-    return "" if text is None else f'<p class="fine">{e(text)}</p>'
+    return "" if text is None else f'<p class="oc-fine">{e(text)}</p>'

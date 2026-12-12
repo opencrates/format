@@ -16,6 +16,13 @@ This repository is the shared standard every crate is built on, so anyone can de
 | `opencrate scan --site site/dist` | fails if a word from your git-ignored `.private-words` file is in the repo or the built site |
 | `opencrate card --out site/dist/crate.json` | what the hub shows about your crate, computed from the kit (cost, status, ages) |
 | `opencrate new my-crate --name "My Crate" --unit Build` | a starter crate that already passes the check |
+| `opencrate design check` | the design system check: every color pair in the crate's theme passes WCAG AA in light and dark, and every unit color can carry its badge number; exits 1 on any problem |
+| `opencrate design css\|tokens\|page --out …` | the crate's CSS, its tokens (W3C design-tokens JSON, for Figma and Style Dictionary) or its design-system reference page |
+
+- **[DESIGN.md](DESIGN.md)**: the Open Crates design system. One foundation of tokens (color in light and dark,
+  type, spacing, shapes, motion, icons), base styles, components and accessibility rules, and a theme per crate in
+  its `design/theme.json`. `opencrate.design` turns them into each page's CSS and a reference page
+  ([the foundation's](https://opencrates.org/design/)).
 
 Crates built on it: [Skywave](https://github.com/opencrates/skywave) (radio),
 [Patch](https://github.com/opencrates/patch) (robots), [LayerUp](https://github.com/opencrates/layerup)
@@ -50,7 +57,8 @@ In CI, before building the site:
 
 A crate's site builder can import the shared helpers instead of copying them: `opencrate.load(root)` reads the
 kit; `opencrate.cost` works out each box's orders, cost and how early to order; `opencrate.html` has escaping,
-money, prefilled feedback-issue links and `store_orders`. Page layout and style stay in each crate.
+money, prefilled feedback-issue links and `store_orders`; `opencrate.design` puts the design system on each page
+(`with_design`) and writes the reference page. Page layout stays in each crate; the look comes from the system.
 
 Rules only one crate needs stay in that crate: list their files in `kit/crate.yaml` `checks:` (Skywave checks its
 app's mission manifests, levels, logbook and kiosk this way).
@@ -60,6 +68,14 @@ the new check against the crate, so a new rule shows up as a failing pull reques
 `spec:` in crate.yaml only changes for a change that could break a crate that passed before.
 
 ## Changes
+
+**1.2.0.** The Open Crates design system (DESIGN.md): `opencrate.design` with the foundation's tokens, base styles,
+components, the crate-guide pattern, a shared icon set, the light/dark toggle (moved here from each crate's
+`tools/theme.py`), the contrast check and the reference page; `opencrate design check|css|tokens|page`; and a
+`design/theme.json` in the starter crate. The fine print (`opencrate.disclaimer`) is now `<p class="oc-fine">`, styled by
+the system. To adopt it, a crate adds `design/theme.json`, calls
+`design.with_design(page, theme)` instead of its own theme helper, and runs `opencrate design check` in CI. No
+change to `spec` or to any kit check.
 
 **1.1.1.** A crate card's status line says "under development" (it used to say "being written") for units whose
 guides aren't written yet. No change to `spec` or to any check.

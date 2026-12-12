@@ -1,0 +1,536 @@
+{
+  "name": "Open Crates",
+  "slug": "opencrates",
+  "about": "The shared foundation every Open Crate's pages are built on: warm paper, crate brown and navy ink, Chakra Petch titles, Nunito text and JetBrains Mono labels. A crate's theme changes the colors and adds its own tokens; it never changes the scales.",
+  "palette": {
+    "wood-300": "#D2883F",
+    "wood-400": "#C67730",
+    "wood-500": "#B5651D",
+    "wood-700": "#8A4A12",
+    "wood-200": "#E3A15C",
+    "sun-400": "#FFC23C",
+    "paper-50": "#F4F1EA",
+    "paper-100": "#ECE6DA",
+    "paper-200": "#DDD6C8",
+    "navy-900": "#1B2233",
+    "navy-600": "#525C70",
+    "night-950": "#0E1016",
+    "night-900": "#14161D",
+    "night-850": "#1C1F29",
+    "night-800": "#262A36",
+    "night-700": "#333846",
+    "fog-100": "#ECE8DF",
+    "fog-300": "#AEB4C2",
+    "green-700": "#17754A",
+    "green-300": "#4FD39A",
+    "amber-700": "#8A5A0B",
+    "amber-300": "#F2B84B",
+    "red-700": "#B42318",
+    "red-300": "#FF8A8A",
+    "white": "#FFFFFF",
+    "black": "#000000"
+  },
+  "modes": {
+    "light": {
+      "bg": "{paper-50}",
+      "surface": "{white}",
+      "sunken": "{paper-100}",
+      "line": "{paper-200}",
+      "ink": "{navy-900}",
+      "ink-muted": "{navy-600}",
+      "accent": "{wood-500}",
+      "accent-ink": "{wood-700}",
+      "on-accent": "{white}",
+      "accent-deep": "{wood-700}",
+      "on-accent-ink": "{white}",
+      "action": "{navy-900}",
+      "on-action": "{white}",
+      "focus": "{wood-700}",
+      "link": "{accent-ink}",
+      "ok": "{green-700}",
+      "warn": "{amber-700}",
+      "danger": "{red-700}",
+      "note-bg": "#FFF4D6",
+      "note-line": "#E7B53A",
+      "note-ink": "#7A5200",
+      "night": "{navy-900}",
+      "night-raised": "#262E42",
+      "night-line": "#3A4560",
+      "night-alt": "#1E3533",
+      "night-alt-line": "#36564F",
+      "on-night": "{white}",
+      "on-night-muted": "#D5DAE5",
+      "glow": "#FFD08A",
+      "on-glow": "{navy-900}",
+      "bar": "{wood-300}",
+      "bar-deep": "{wood-700}",
+      "bar-edge": "#F0B27A",
+      "bar-hot": "{sun-400}",
+      "bar-hot-deep": "#C98B00",
+      "bar-hot-edge": "#FFE0A0",
+      "dot-ready": "#2E8B57",
+      "dot-later": "#857B69",
+      "scrim": "rgba(14,16,22,.72)",
+      "shade": "rgba(0,0,0,.18)",
+      "selection": "#FFD08A",
+      "shadow-1": "0 1px 2px rgba(27,34,51,.08)",
+      "shadow-2": "0 2px 4px rgba(27,34,51,.06), 0 8px 24px -8px rgba(27,34,51,.18)",
+      "shadow-3": "0 4px 8px rgba(27,34,51,.08), 0 24px 56px -16px rgba(27,34,51,.35)"
+    },
+    "dark": {
+      "bg": "{night-900}",
+      "surface": "{night-850}",
+      "sunken": "{night-800}",
+      "line": "{night-700}",
+      "ink": "{fog-100}",
+      "ink-muted": "{fog-300}",
+      "accent": "{wood-200}",
+      "accent-ink": "{wood-200}",
+      "on-accent": "{night-900}",
+      "accent-deep": "#7A4A1E",
+      "on-accent-ink": "{night-900}",
+      "action": "{fog-100}",
+      "on-action": "{night-900}",
+      "focus": "{wood-200}",
+      "link": "{accent-ink}",
+      "ok": "{green-300}",
+      "warn": "{amber-300}",
+      "danger": "{red-300}",
+      "note-bg": "#2A230F",
+      "note-line": "#8A6A1A",
+      "note-ink": "#F2C14E",
+      "night": "{night-950}",
+      "night-raised": "{night-850}",
+      "night-line": "{night-700}",
+      "night-alt": "#18272A",
+      "night-alt-line": "#2D4A48",
+      "on-night": "{white}",
+      "on-night-muted": "#D5DAE5",
+      "glow": "#FFD08A",
+      "on-glow": "{night-900}",
+      "bar": "{wood-300}",
+      "bar-deep": "{wood-700}",
+      "bar-edge": "#F0B27A",
+      "bar-hot": "{sun-400}",
+      "bar-hot-deep": "#C98B00",
+      "bar-hot-edge": "#FFE0A0",
+      "dot-ready": "{green-300}",
+      "dot-later": "#8E95A3",
+      "scrim": "rgba(0,0,0,.72)",
+      "shade": "rgba(0,0,0,.24)",
+      "selection": "#6B4A1E",
+      "shadow-1": "0 1px 2px rgba(0,0,0,.4)",
+      "shadow-2": "0 2px 4px rgba(0,0,0,.3), 0 8px 24px -8px rgba(0,0,0,.6)",
+      "shadow-3": "0 4px 8px rgba(0,0,0,.35), 0 24px 56px -16px rgba(0,0,0,.75)"
+    }
+  },
+  "scales": {
+    "font": {
+      "display": "\"Chakra Petch\", \"Arial Narrow\", system-ui, sans-serif",
+      "body": "\"Nunito\", ui-rounded, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+      "mono": "\"JetBrains Mono\", ui-monospace, \"SF Mono\", Menlo, monospace"
+    },
+    "text": {
+      "2xs": "11px",
+      "xs": "12px",
+      "sm": "13px",
+      "md": "14px",
+      "base-sm": "15px",
+      "base": "17px",
+      "lg": "19px",
+      "xl": "21px",
+      "2xl": "24px",
+      "3xl": "28px",
+      "h3": "21px",
+      "h2": "clamp(26px, 4vw, 36px)",
+      "h1": "clamp(34px, 6vw, 56px)",
+      "hero": "clamp(44px, 7vw, 76px)",
+      "stat": "28px"
+    },
+    "weight": {
+      "regular": "400",
+      "semibold": "600",
+      "bold": "700",
+      "heavy": "800",
+      "black": "900"
+    },
+    "leading": {
+      "tight": "1.1",
+      "snug": "1.3",
+      "body": "1.55"
+    },
+    "tracking": {
+      "display": "-0.01em",
+      "label": "0.12em",
+      "wide": "0.14em"
+    },
+    "space": {
+      "0": "0",
+      "1": "4px",
+      "2": "8px",
+      "3": "12px",
+      "4": "16px",
+      "5": "20px",
+      "6": "24px",
+      "7": "32px",
+      "8": "40px",
+      "9": "56px",
+      "10": "72px"
+    },
+    "radius": {
+      "xs": "4px",
+      "sm": "8px",
+      "md": "12px",
+      "lg": "16px",
+      "xl": "24px",
+      "pill": "999px"
+    },
+    "border": {
+      "hair": "1px",
+      "thick": "2px",
+      "rule": "4px",
+      "top": "6px"
+    },
+    "duration": {
+      "instant": "80ms",
+      "fast": "120ms",
+      "base": "200ms",
+      "slow": "400ms",
+      "gentle": "700ms"
+    },
+    "ease": {
+      "out": "cubic-bezier(.2, .7, .2, 1)",
+      "in-out": "cubic-bezier(.65, 0, .35, 1)",
+      "spring": "cubic-bezier(.34, 1.56, .64, 1)"
+    },
+    "layout": {
+      "wrap": "980px",
+      "wrap-wide": "1160px",
+      "measure": "62ch",
+      "gutter": "max(16px, 4vw)",
+      "band": "clamp(32px, 5vw, 64px)"
+    },
+    "z": {
+      "raised": "1",
+      "sticky": "10",
+      "overlay": "30",
+      "toast": "40"
+    },
+    "icon": {
+      "sm": "16px",
+      "md": "20px",
+      "lg": "24px",
+      "xl": "32px",
+      "2xl": "40px",
+      "stroke": "2"
+    },
+    "target": {
+      "min": "44px",
+      "touch": "56px",
+      "kiosk": "64px"
+    },
+    "focus": {
+      "width": "3px",
+      "offset": "2px"
+    },
+    "print": {
+      "paper": "#FFFFFF",
+      "muted": "#333344",
+      "faint": "#555566",
+      "line": "#888899",
+      "rule": "#BBBBCC"
+    }
+  },
+  "breakpoints": {
+    "sm": 460,
+    "md": 640,
+    "lg": 860,
+    "xl": 1100
+  },
+  "units": {
+    "text": "#FFFFFF",
+    "min": 3.0,
+    "for": "the white number on a unit's badge (19px bold or bigger)"
+  },
+  "contrast": [
+    {
+      "fg": "ink",
+      "bg": "bg",
+      "min": 4.5,
+      "for": "body text"
+    },
+    {
+      "fg": "ink",
+      "bg": "surface",
+      "min": 4.5,
+      "for": "text on cards"
+    },
+    {
+      "fg": "ink",
+      "bg": "sunken",
+      "min": 4.5,
+      "for": "text on chips and notes"
+    },
+    {
+      "fg": "ink-muted",
+      "bg": "bg",
+      "min": 4.5,
+      "for": "secondary text"
+    },
+    {
+      "fg": "ink-muted",
+      "bg": "surface",
+      "min": 4.5,
+      "for": "secondary text on cards"
+    },
+    {
+      "fg": "ink-muted",
+      "bg": "sunken",
+      "min": 4.5,
+      "for": "secondary text on chips"
+    },
+    {
+      "fg": "accent-ink",
+      "bg": "bg",
+      "min": 4.5,
+      "for": "links and small accent text"
+    },
+    {
+      "fg": "accent-ink",
+      "bg": "surface",
+      "min": 4.5,
+      "for": "links on cards"
+    },
+    {
+      "fg": "accent",
+      "bg": "bg",
+      "min": 3.0,
+      "for": "accent borders, icons and large text"
+    },
+    {
+      "fg": "accent",
+      "bg": "surface",
+      "min": 3.0,
+      "for": "accent borders on cards"
+    },
+    {
+      "fg": "on-accent",
+      "bg": "accent",
+      "min": 3.0,
+      "for": "large bold text on accent fills (19px bold or bigger)"
+    },
+    {
+      "fg": "on-accent-ink",
+      "bg": "accent-ink",
+      "min": 4.5,
+      "for": "small buttons filled with the accent"
+    },
+    {
+      "fg": "bg",
+      "bg": "accent-ink",
+      "min": 4.5,
+      "for": "text and the focus ring in accent bands, and text on call-to-action buttons"
+    },
+    {
+      "fg": "on-action",
+      "bg": "action",
+      "min": 4.5,
+      "for": "button text"
+    },
+    {
+      "fg": "focus",
+      "bg": "bg",
+      "min": 3.0,
+      "for": "focus ring"
+    },
+    {
+      "fg": "focus",
+      "bg": "surface",
+      "min": 3.0,
+      "for": "focus ring on cards"
+    },
+    {
+      "fg": "ok",
+      "bg": "bg",
+      "min": 4.5,
+      "for": "good-news text"
+    },
+    {
+      "fg": "warn",
+      "bg": "bg",
+      "min": 4.5,
+      "for": "warning text"
+    },
+    {
+      "fg": "warn",
+      "bg": "surface",
+      "min": 4.5,
+      "for": "warning text on cards"
+    },
+    {
+      "fg": "danger",
+      "bg": "bg",
+      "min": 4.5,
+      "for": "error text"
+    },
+    {
+      "fg": "note-ink",
+      "bg": "note-bg",
+      "min": 4.5,
+      "for": "a note's heading"
+    },
+    {
+      "fg": "ink",
+      "bg": "note-bg",
+      "min": 4.5,
+      "for": "a note's text"
+    },
+    {
+      "fg": "on-night",
+      "bg": "night",
+      "min": 4.5,
+      "for": "text in night bands"
+    },
+    {
+      "fg": "on-night-muted",
+      "bg": "night",
+      "min": 4.5,
+      "for": "secondary text in night bands"
+    },
+    {
+      "fg": "on-night",
+      "bg": "night-raised",
+      "min": 4.5,
+      "for": "text on night panels"
+    },
+    {
+      "fg": "on-night-muted",
+      "bg": "night-raised",
+      "min": 4.5,
+      "for": "secondary text on night panels"
+    },
+    {
+      "fg": "on-night-muted",
+      "bg": "night-alt",
+      "min": 4.5,
+      "for": "secondary text on the second night panel"
+    },
+    {
+      "fg": "glow",
+      "bg": "night-alt",
+      "min": 4.5,
+      "for": "labels on the second night panel"
+    },
+    {
+      "fg": "glow",
+      "bg": "night",
+      "min": 4.5,
+      "for": "kickers, links and the focus ring in night bands"
+    },
+    {
+      "fg": "glow",
+      "bg": "night-raised",
+      "min": 4.5,
+      "for": "labels on night panels"
+    },
+    {
+      "fg": "on-glow",
+      "bg": "glow",
+      "min": 4.5,
+      "for": "text on glow buttons"
+    },
+    {
+      "fg": "dot-ready",
+      "bg": "surface",
+      "min": 3.0,
+      "for": "the ready status dot"
+    },
+    {
+      "fg": "dot-later",
+      "bg": "surface",
+      "min": 3.0,
+      "for": "the later status dot"
+    }
+  ],
+  "groups": [
+    {
+      "name": "Surfaces",
+      "tokens": {
+        "bg": "The page itself.",
+        "surface": "Cards, raised bands and boxes.",
+        "sunken": "Chips, notes and stat tiles: a step below the surface.",
+        "line": "Borders and rules. Decorative only: never the one thing that shows a state.",
+        "scrim": "Behind a full-screen overlay.",
+        "shade": "The darker foot of a year-strip crate.",
+        "selection": "Selected text."
+      }
+    },
+    {
+      "name": "Text",
+      "tokens": {
+        "ink": "Body text and headings.",
+        "ink-muted": "Secondary text: ledes, captions, table notes. Still 4.5:1.",
+        "link": "Links. Always underlined in running text."
+      }
+    },
+    {
+      "name": "Accent and action",
+      "tokens": {
+        "accent": "The crate's color as a fill, border or icon, and in large text (3:1).",
+        "accent-ink": "The crate's color in small text and links (4.5:1).",
+        "accent-deep": "The shadow under a toy button.",
+        "on-accent": "Large bold text on an accent fill.",
+        "on-accent-ink": "Text on a small button filled with accent-ink.",
+        "action": "The main button fill.",
+        "on-action": "Text on the main button.",
+        "focus": "The keyboard focus ring (3:1 on every surface)."
+      }
+    },
+    {
+      "name": "Status",
+      "tokens": {
+        "ok": "Good-news text.",
+        "warn": "Warning text: a part still being tested, a stale price.",
+        "danger": "Errors.",
+        "note-bg": "A warning note's fill.",
+        "note-line": "A warning note's dashed border.",
+        "note-ink": "A warning note's heading.",
+        "dot-ready": "Ready status dot.",
+        "dot-later": "Later or in-design status dot."
+      }
+    },
+    {
+      "name": "Night bands",
+      "tokens": {
+        "night": "Heroes and call-to-action bands, dark in both modes.",
+        "night-raised": "Panels inside a night band.",
+        "night-line": "Their borders.",
+        "night-alt": "A second panel color, to pair with night-raised.",
+        "night-alt-line": "Its border.",
+        "on-night": "Text in night bands.",
+        "on-night-muted": "Secondary text in night bands.",
+        "glow": "Kickers, links and buttons in night bands.",
+        "on-glow": "Text on a glow button."
+      }
+    },
+    {
+      "name": "Charts",
+      "tokens": {
+        "bar": "The year strip's crates: top of the gradient.",
+        "bar-deep": "Bottom of the gradient.",
+        "bar-edge": "Their outline.",
+        "bar-hot": "A crate under the pointer or focus: top.",
+        "bar-hot-deep": "Bottom.",
+        "bar-hot-edge": "Outline."
+      }
+    },
+    {
+      "name": "Elevation",
+      "tokens": {
+        "shadow-1": "Resting: a hairline lift.",
+        "shadow-2": "Hover and small popovers.",
+        "shadow-3": "Dialogs and full-screen panels."
+      }
+    }
+  ]
+}

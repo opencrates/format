@@ -79,7 +79,7 @@ def write_disclaimer(crate, **over):
 def test_disclaimer_fills_in_the_age_and_escapes(crate):
     write_disclaimer(crate, text="Suggested age: {age} & up.")
     assert disclaimer_text(crate) == "Suggested age: 10 and up & up."
-    assert disclaimer_html(crate) == f'<p class="fine">{e("Suggested age: 10 and up & up.")}</p>'
+    assert disclaimer_html(crate) == f'<p class="oc-fine">{e("Suggested age: 10 and up & up.")}</p>'
 
 
 def test_no_disclaimer_file_shows_nothing_and_is_fine(crate):

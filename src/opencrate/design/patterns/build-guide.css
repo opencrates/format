@@ -1,0 +1,44 @@
+/* Pattern: the build guide (guide/index.html and one page per unit whose guide has steps, in every crate): a
+   narrow printable column with what to buy, the prep, then numbered steps, each with its parts, a "check it works"
+   box, its state tags and two feedback links. Scoped to <body class="ocp-build">; a page asks for it with
+   <!--oc:pattern:build-guide-->. Tokens only. */
+.ocp-build p { margin-block: 1em; }        /* reading pages keep paragraph space; the base sets none */
+.ocp-build .wrap { max-width: 860px; margin: 0 auto; padding: var(--oc-space-7) var(--oc-space-4) 64px; }
+.ocp-build .nav { display: flex; justify-content: space-between; align-items: center; gap: var(--oc-space-3); flex-wrap: wrap; }
+.ocp-build h1, .ocp-build h2, .ocp-build h3 { line-height: 1.15; }
+.ocp-build h1 { font-size: 40px; }
+.ocp-build h2 { font-size: var(--oc-text-3xl); margin-top: var(--oc-space-8); }
+.ocp-build .top { display: flex; justify-content: space-between; gap: var(--oc-space-3); flex-wrap: wrap; align-items: baseline; margin-bottom: var(--oc-space-6); }
+.ocp-build .prep { color: var(--oc-ink-muted); font-size: var(--oc-text-base-sm); font-weight: var(--oc-weight-bold); margin: 0 0 var(--oc-space-2); }
+.ocp-build .oc-card { margin: 14px 0; display: block; }
+.ocp-build .missions { display: grid; gap: 10px; padding: 0; list-style: none; }
+.ocp-build .missions li { display: flex; justify-content: space-between; gap: var(--oc-space-3); background: var(--oc-surface);
+  border: var(--oc-border-hair) solid var(--oc-line); border-radius: var(--oc-radius-md); padding: var(--oc-space-3) var(--oc-space-4); }
+.ocp-build table { width: 100%; border-collapse: collapse; font-size: var(--oc-text-base-sm); }
+.ocp-build th, .ocp-build td { text-align: left; padding: var(--oc-space-2) 6px; border-bottom: var(--oc-border-hair) solid var(--oc-line); vertical-align: top; }
+.ocp-build th { font: var(--oc-weight-bold) var(--oc-text-xs) var(--oc-font-mono); color: var(--oc-ink-muted); text-transform: uppercase; }
+.ocp-build td.num { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.ocp-build .scroll { overflow-x: auto; }
+.ocp-build .step { display: grid; grid-template-columns: 48px 1fr; gap: 14px; }
+.ocp-build .num-circle { width: 40px; height: 40px; border-radius: 50%; background: var(--oc-accent-ink); color: var(--oc-on-accent-ink);
+  display: grid; place-items: center; font: var(--oc-weight-bold) 18px var(--oc-font-display); }
+.ocp-build .meta { color: var(--oc-ink-muted); font-size: var(--oc-text-md); margin: 2px 0 var(--oc-space-2); }
+.ocp-build .check { background: var(--oc-sunken); border-radius: 10px; padding: 10px var(--oc-space-3); margin: 10px 0; }
+.ocp-build .badges { display: flex; gap: 6px; flex-wrap: wrap; margin-top: var(--oc-space-2); }
+.ocp-build .badges .oc-tag { white-space: normal; line-height: 1.35; text-align: left; border-radius: 10px; padding: 2px var(--oc-space-2); }
+.ocp-build .chips { display: flex; gap: 6px; flex-wrap: wrap; margin: 6px 0; }
+.ocp-build .feedback { font-size: var(--oc-text-md); }
+.ocp-build .photo { border: var(--oc-border-thick) dashed var(--oc-line); border-radius: 10px; padding: 18px; color: var(--oc-ink-muted); text-align: center;
+  font-size: var(--oc-text-md); margin: 10px 0; }
+.ocp-build footer { margin-top: 48px; color: var(--oc-ink-muted); font-size: var(--oc-text-md); }
+@media print {
+  :root:is([data-theme], :not([data-theme])) { --oc-bg: var(--oc-white); --oc-surface: var(--oc-white); --oc-ink: var(--oc-black); --oc-ink-muted: var(--oc-black);
+    --oc-sunken: var(--oc-white); --oc-accent-ink: var(--oc-black); --oc-on-accent-ink: var(--oc-white); --oc-link: var(--oc-black);
+    --oc-line: var(--oc-print-line); }
+  .ocp-build .feedback, .ocp-build .nav, .ocp-build .photo, .ocp-build .noprint, .ocp-build .badges { display: none !important; }
+  .ocp-build .oc-card { break-inside: avoid; }
+  .ocp-build { font-size: 11pt; }
+  .ocp-build .wrap { max-width: none; padding: 0; }
+  .ocp-build a { text-decoration: none; }
+  .ocp-build h2 { break-after: avoid; }
+}

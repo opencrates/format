@@ -2,6 +2,7 @@
 yours, under whatever open license you choose for your crate."""
 from __future__ import annotations
 
+import json
 import re
 from datetime import date
 from pathlib import Path
@@ -62,6 +63,14 @@ def slugify(name: str) -> str:
     return re.sub(r"[^a-z0-9]+", "-", name.lower()).strip("-") or "my-crate"
 
 
+def starter_prefix(slug: str) -> str:
+    """A design-token prefix from the crate's slug: its first three letters, unless those are taken (DESIGN.md)."""
+    from .design import RESERVED_PREFIXES
+    p = re.sub(r"[^a-z]", "", slug)[:3]
+    p = p if len(p) >= 2 else "my"
+    return p + "x" if p in RESERVED_PREFIXES else p
+
+
 def dump(path: Path, data, header: str = ""):
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(header + yaml.safe_dump(data, sort_keys=False, allow_unicode=True, width=110))
@@ -116,6 +125,13 @@ def new(dest: Path | str, name: str, unit: str = "Box", count: int = 12, owner: 
             "features": [],
             "guide": {"status": "not-written", "steps": []},
         })
+    theme = {"$comment": "This crate's colors on the Open Crates design system (DESIGN.md in opencrates/format). "
+                         "Check it with: uv run opencrate design check",
+             "name": name, "slug": slug, "prefix": starter_prefix(slug),
+             "about": f"{name}'s colors on the Open Crates foundation.",
+             "modes": {"light": {}, "dark": {}}}
+    (dest / "design").mkdir(parents=True, exist_ok=True)
+    (dest / "design/theme.json").write_text(json.dumps(theme, indent=2, ensure_ascii=False) + "\n")
     (dest / "README.md").write_text(README.format(name=name, pitch="One sentence a parent reads first.", count=count,
                                                   plural_l=U.plural.lower(), unit_l=U.name.lower(), dir=U.list_key))
     (dest / "pyproject.toml").write_text(PYPROJECT.format(slug=slug, version=__version__))

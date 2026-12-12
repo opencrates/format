@@ -1,4 +1,4 @@
-"""opencrate check | card | scan | new"""
+"""opencrate check | card | scan | new | design"""
 from __future__ import annotations
 
 import argparse
@@ -33,6 +33,11 @@ def main(argv=None) -> int:
     n.add_argument("--unit", default="Box", help="what each month's box is called: Box, Mission, Build, Upgrade...")
     n.add_argument("--count", type=int, default=12)
     n.add_argument("--owner", default="your-github-name")
+    d = sub.add_parser("design", help="the design system: check a theme, or write its CSS, tokens or reference page")
+    d.add_argument("action", choices=["check", "css", "tokens", "page"])
+    d.add_argument("root", nargs="?", default=".", help="the crate (its theme is design/theme.json; none: the foundation)")
+    d.add_argument("--theme", help="a theme file other than <root>/design/theme.json")
+    d.add_argument("--out", help="file to write (default: print it)")
     a = p.parse_args(argv)
 
     if a.cmd == "check":
@@ -66,7 +71,49 @@ def main(argv=None) -> int:
             p.error(str(x))
         print(f"Started {a.name} in {dest}. Next: cd {dest} && uv run opencrate check")
         return 0
+    if a.cmd == "design":
+        return _design(a, p)
     return 2
+
+
+def _design(a, p) -> int:
+    from . import design
+    root = Path(a.root)
+    if not root.is_dir():
+        p.error(f"{a.root} isn't a folder; give the crate's folder (or none, for the foundation)")
+    theme_file = Path(a.theme) if a.theme else root / "design" / "theme.json"
+    if a.theme and not theme_file.exists():
+        p.error(f"--theme {a.theme} doesn't exist")
+    kit = load(root) if (root / "kit" / "crate.yaml").exists() else None
+    if kit is not None and not theme_file.exists():
+        print(f"ERROR: {root} is a crate with no design/theme.json; start one from DESIGN.md (opencrates/format)")
+        return 1
+    try:
+        theme = design.load(theme_file if theme_file.exists() else None)
+    except ValueError as x:
+        print(f"ERROR: {x}")
+        return 1
+    problems = design.check(theme, kit)
+    if a.action == "check":
+        for x in problems:
+            print(f"ERROR: {x}")
+        try:
+            n = f"{len(design.pairs(theme))} contrast checks (each pair in light and dark)"
+        except ValueError:
+            n = "contrast not checked until the theme's references resolve"
+        print(f"{theme.name}: {len(problems)} problems; {n}" + (f", and {len(design.unit_colors(kit))} unit colors" if kit else "") + ".")
+        return 1 if problems else 0
+    if problems:
+        print("the theme has problems; run opencrate design check", file=sys.stderr)
+        return 1
+    text = {"css": lambda: design.css(theme) + "\n", "tokens": lambda: design.tokens_json(theme),
+            "page": lambda: design.page(theme, kit=kit)}[a.action]()
+    if a.out:
+        Path(a.out).parent.mkdir(parents=True, exist_ok=True)
+        Path(a.out).write_text(text)
+    else:
+        sys.stdout.write(text)
+    return 0
 
 
 if __name__ == "__main__":

@@ -20,3 +20,6 @@ jobs:
         run: |
           uv run --locked opencrate new /tmp/starter --name "Starter Crate"
           uv run --locked opencrate check /tmp/starter
+          uv run --locked opencrate design check /tmp/starter
+      - name: The foundation passes its own design check
+        run: uv run --locked opencrate design check

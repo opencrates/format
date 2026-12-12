@@ -51,7 +51,8 @@ def review_source(rel: str, root: Path | str, unit: Unit | None = None) -> str: 
                 + (", levels (its parts list: kit/parts.yaml)" if m[2] else ", guide"))
     return {"index.html": f"kit/{unit.list_key}/ and kit/features.yaml; page words in site/templates/kid.html",
             "crate.html": "kit/parts.yaml; page words in site/templates/crate.html",
-            "guide/index.html": f"kit/{unit.list_key}/; page words in tools/build_site.py"}.get(rel, "kit/")
+            "guide/index.html": f"kit/{unit.list_key}/; page words in tools/build_site.py",
+            "design/index.html": "design/theme.json; the foundation is opencrate.design in opencrates/format"}.get(rel, "kit/")
 
 
 def with_review_loader(rel: str, page: str, root: Path | str, kit: Kit | None = None) -> str:

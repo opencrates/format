@@ -1,0 +1,27 @@
+/* Base: what every element looks like before a page says otherwise. Tokens only; a page's own styles come after
+   these and win. DESIGN.md "Base" explains each rule. */
+*, *::before, *::after { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+body { margin: 0; background: var(--oc-bg); color: var(--oc-ink); font-family: var(--oc-font-body);
+  font-size: var(--oc-text-base); line-height: var(--oc-leading-body); }
+h1, h2, h3, h4 { font-family: var(--oc-font-display); line-height: var(--oc-leading-tight); margin: 0; text-wrap: balance; }
+h1 { font-size: var(--oc-text-h1); letter-spacing: var(--oc-tracking-display); }
+h2 { font-size: var(--oc-text-h2); letter-spacing: var(--oc-tracking-display); }
+h3 { font-size: var(--oc-text-h3); }
+p { margin: 0; }
+a { color: var(--oc-link); text-underline-offset: .15em; }
+code, kbd, samp { font-family: var(--oc-font-mono); font-size: .9em; }
+img { max-width: 100%; height: auto; }
+button { font: inherit; }
+::selection { background: var(--oc-selection); color: var(--oc-ink); }
+:focus-visible { outline: var(--oc-focus-width) solid var(--oc-focus); outline-offset: var(--oc-focus-offset); }
+.oc-skip { position: absolute; left: -999px; top: var(--oc-space-3); z-index: var(--oc-z-toast); }
+.oc-skip:focus { left: var(--oc-space-3); background: var(--oc-surface); color: var(--oc-ink); padding: var(--oc-space-2) var(--oc-space-3);
+  border-radius: var(--oc-radius-sm); box-shadow: var(--oc-shadow-2); }
+.oc-sr { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important; scroll-behavior: auto !important; }
+}
+@media print { body { background: var(--oc-white); color: var(--oc-black); } a { color: inherit; } }

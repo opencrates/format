@@ -1,0 +1,48 @@
+/* Pattern: the printable mission book (guide/<unit>-book.html): 5.5 x 8.5 inch pages, shown on screen as paper and
+   printed as a folded booklet or single sheets. Paper stays paper in dark mode, so it uses the print-* tokens
+   (the theme's light ink and accent on white), never the mode tokens. Scoped to an element with class "ocp-book";
+   a page asks for it with <!--oc:pattern:mission-book-->. */
+/* inside a page, the mode tokens take their paper values, so any rule (a table heading, a muted note) stays black on white */
+.ocp-book .page { --oc-ink: var(--oc-print-ink); --oc-ink-muted: var(--oc-print-muted); --oc-line: var(--oc-print-line);
+  --oc-sunken: var(--oc-print-soft); --oc-accent-ink: var(--oc-print-accent); --oc-link: var(--oc-print-ink); --oc-bg: var(--oc-print-paper);
+  --oc-surface: var(--oc-print-paper); }
+.ocp-book .page { width: 5.5in; height: 8.5in; box-sizing: border-box; padding: .42in .45in .5in; position: relative; overflow: hidden;
+  background: var(--oc-print-paper); color: var(--oc-print-ink); font-size: 10.5pt; line-height: 1.4; color-scheme: light; }
+.ocp-book .page h1 { font-size: 30pt; margin: .1in 0; }
+.ocp-book .page h2 { font-size: 15pt; margin: .12in 0 .06in; }
+.ocp-book .page h3 { font-size: 12pt; margin: 0; }
+.ocp-book .page p { margin: .05in 0; }
+.ocp-book .page .oc-eyebrow { color: var(--oc-print-accent); }
+.ocp-book .page .oc-lede { color: var(--oc-print-muted); }
+.ocp-book .page .meta, .ocp-book .page .small { font-size: 9pt; color: var(--oc-print-muted); }
+.ocp-book .folio { position: absolute; bottom: .22in; left: 0; right: 0; text-align: center; font: 9pt var(--oc-font-mono); color: var(--oc-print-faint); }
+.ocp-book .screen-pages { display: grid; gap: 18px; justify-items: center; }
+.ocp-book .screen-pages .page { box-shadow: var(--oc-shadow-2); border-radius: var(--oc-radius-xs); max-width: 100%; height: auto; aspect-ratio: 5.5 / 8.5; overflow: hidden; }
+@media (max-width: 600px) { .ocp-book .screen-pages .page { width: 100%; font-size: 9pt; overflow: visible; min-width: 0; } }
+.ocp-book .bstep { display: grid; grid-template-columns: .38in 1fr; gap: .1in; margin-bottom: .14in; }
+.ocp-book .bstep .num { width: .32in; height: .32in; border-radius: 50%; background: var(--oc-print-ink); color: var(--oc-print-paper);
+  display: grid; place-items: center; font: var(--oc-weight-bold) 12pt var(--oc-font-display); }
+.ocp-book .bstep .check { background: var(--oc-print-soft); border-radius: 6px; padding: .05in .08in; }
+.ocp-book .boxes { margin: .06in 0; padding: 0; list-style: none; }
+.ocp-book .boxes li { padding-left: .26in; position: relative; margin: .05in 0; }
+.ocp-book .boxes li::before { content: ""; position: absolute; left: 0; top: .03in; width: .14in; height: .14in; border: 1.5px solid var(--oc-print-ink); border-radius: 2px; }
+.ocp-book .date { font-weight: var(--oc-weight-bold); }
+.ocp-book table { width: 100%; border-collapse: collapse; font-size: 8.5pt; }
+.ocp-book th, .ocp-book td { border: var(--oc-border-hair) solid var(--oc-print-line); padding: .03in; }
+.ocp-book td { height: .42in; }
+.ocp-book td.pts { font-size: 7pt; color: var(--oc-print-faint); }
+.ocp-book .lines { height: 6.6in; background: repeating-linear-gradient(var(--oc-print-paper) 0 .32in, var(--oc-print-rule) 0 calc(.32in + 1px)); }
+.ocp-book .print-booklet, .ocp-book .print-single { display: none; }
+.ocp-book .howto .modes { display: grid; gap: var(--oc-space-2); margin: var(--oc-space-3) 0; }
+.ocp-book .howto label { display: block; background: var(--oc-surface); border: var(--oc-border-hair) solid var(--oc-line); border-radius: 10px; padding: 10px var(--oc-space-3); }
+@media print {
+  @page { size: letter landscape; margin: 0; }
+  body { background: var(--oc-print-paper); }
+  .ocp-book { padding: 0; max-width: none; margin: 0; }
+  .ocp-book .noprint, .ocp-build .nav, .ocp-build footer { display: none !important; }
+  body:not([data-mode=single]) .ocp-book .print-booklet { display: block; }
+  body[data-mode=single] .ocp-book .print-single { display: block; }
+  .ocp-book .side { display: flex; width: 11in; height: 8.5in; break-after: page; page-break-after: always; }
+  .ocp-book .side:last-child { break-after: auto; }
+  .ocp-book .page { box-shadow: none; border-radius: 0; }
+}
