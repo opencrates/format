@@ -193,6 +193,23 @@ The twelve units as links, six across (three under 860px, two under 460px), each
 One per page, in the header, written by `with_design` at the page's `<!--THEME-->` mark. It follows the device
 until the reader picks; picking the same one again goes back to the device. It is drawn in `currentColor`.
 
+### Site chrome: favicon, link previews and the site bar
+
+Every crate page shares the same frame, so a visitor always knows where they are and can get anywhere in two taps.
+`design.with_design(page, theme, site=design.Site(...), rel="crate.html")` adds, from `chrome.py`:
+
+- **a favicon**: the theme's `mark` (an icon on the 24px grid, the same rules as the icon set) in white on the
+  crate's `accent-ink`;
+- **the head tags a page lacks**: its description (the crate's pitch), canonical address and Open Graph link preview;
+- **the site bar** (`.oc-sitebar`): "Open Crates" back to the hub, the crate's mark and name, then its pages (for
+  kids, the crate guide, the build guide, the design system), the current one underlined in the accent. It is the
+  first thing after the skip link, lines up with the page's column, keeps every link a 44px target, and on a phone
+  shows the crate icon for the hub and wraps the links to a second row. The hub has its own header, so its pages
+  turn the bar off (`bar=False`).
+
+A crate's `tools/theme.py` builds its `Site` from `kit/crate.yaml` (name, `site`, `pitch`) and passes each page's
+path, so links work from any depth.
+
 ## Patterns
 
 **Crate guide** (`<!--oc:pattern:crate-guide-->`, scoped to `<body class="ocp-guide">`): every crate's page for
@@ -220,6 +237,7 @@ A crate keeps its theme in `design/theme.json`:
 {
   "name": "Skywave", "slug": "skywave", "prefix": "sw",
   "about": "One sentence on the crate's look.",
+  "mark": "<path d=\"M3 15c3-6 6-6 9 0s6 6 9 0\"/>",
   "palette": {"signal-500": "#F2581B"},
   "modes": {
     "light": {"accent": "{signal-500}", "accent-ink": "#B83E0C"},
@@ -240,6 +258,8 @@ A crate keeps its theme in `design/theme.json`:
   the mode; the check says so.
 - No value may hold `<`, `>`, `{`, `}`, `;`, a backslash or a new line: they could break out of the CSS.
 - `{name}` refers to a palette color or another token in the same mode.
+- `mark` is the crate's icon for its favicon and site bar: SVG shapes only (path, circle, rect, line, polyline,
+  polygon, ellipse, g) on a 24px grid, drawn in `currentColor`.
 - A theme may add keys to a scale (`"scales": {"space": {"11": "96px"}}`) but never change the foundation's.
 - `own` tokens in `light` need a `dark` value too; `static` ones are the same in both.
 

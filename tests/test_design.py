@@ -548,3 +548,122 @@ def test_a_theme_missing_two_tokens_lists_both():
 def test_the_head_goes_before_the_first_title_only():
     out = design.with_design(page('<!--THEME--><svg><title>An icon</title></svg>'), design.load())
     assert out.count("<style>") == 1 and out.index("<style>") < out.index("<title>t</title>") < out.index("<title>An icon")
+
+
+# ---- site chrome ----
+
+SITE = design.Site(name="Test Crate", url="https://opencrates.org/test/", description='A "test" & more.',
+                   links=[("For kids", "index.html"), ("Crate guide", "crate.html"), ("Build guide", "guide/")])
+
+
+def chrome_page(body="<!--THEME-->", head=""):
+    return f"<html><head>{head}<title>Run it &amp; see</title></head><body><a class=\"oc-skip\" href=\"#m\">Skip</a>{body}</body></html>"
+
+
+def test_the_site_bar_links_the_hub_the_crate_and_its_pages_from_any_depth():
+    t = design.load({**THEME, "mark": '<path d="M4 12h16"/>'})
+    top = design.with_design(chrome_page(), t, site=SITE, rel="crate.html")
+    bar = re.search(r'<nav class="oc-sitebar".*?</nav>', top, re.S)[0]
+    assert top.index("Skip</a>") < top.index('<nav class="oc-sitebar"')          # the skip link stays first
+    assert 'href="https://opencrates.org/"' in bar and 'href="index.html">' in bar.replace('href="index.html" aria', "")
+    assert '<a href="crate.html" aria-current="page">Crate guide</a>' in bar and 'href="guide/">Build guide' in bar
+    assert '<path d="M4 12h16" />' in bar
+    deep = design.with_design(chrome_page(), t, site=SITE, rel="guide/m01.html")
+    assert 'href="../crate.html">Crate guide' in deep and 'href="../guide/">Build guide' in deep
+    index = design.with_design(chrome_page(), t, site=SITE, rel="guide/index.html")
+    assert '<a href="../guide/" aria-current="page">Build guide</a>' in index
+    home = design.with_design(chrome_page(), t, site=SITE, rel="index.html")
+    assert 'class="oc-sitebar__crate" href="./"' in home and '<a href="index.html" aria-current="page">For kids</a>' in home
+
+
+def test_chrome_adds_only_the_head_tags_a_page_lacks():
+    t = design.load(THEME)
+    out = design.with_design(chrome_page(), t, site=SITE, rel="guide/m01.html")
+    head = out[:out.index("<style>")]
+    assert '<meta name="description" content="A &quot;test&quot; &amp; more.">' in head
+    assert '<link rel="canonical" href="https://opencrates.org/test/guide/m01.html">' in head
+    assert '<meta property="og:title" content="Run it &amp; see">' in head and 'og:url" content="https://opencrates.org/test/guide/m01.html"' in head
+    assert 'rel="icon" href="data:image/svg+xml,' in head and "%231F6F8B" in head        # the theme's accent-ink
+    index = design.with_design(chrome_page(), t, site=SITE, rel="index.html")
+    assert '<link rel="canonical" href="https://opencrates.org/test/">' in index
+    guide = design.with_design(chrome_page(), t, site=SITE, rel="guide/index.html")
+    assert 'canonical" href="https://opencrates.org/test/guide/">' in guide
+    has = design.with_design(chrome_page(head='<meta name="description" content="mine"><link rel="icon" href="x.svg">'
+                                              '<meta property="og:title" content="t"><link rel="canonical" href="c">'), t, site=SITE)
+    assert has.count('name="description"') == 1 and has.count('rel="icon"') == 1 and has.count("og:title") == 1 and has.count('rel="canonical"') == 1
+    own = design.with_design(chrome_page(), t, site=design.Site(name="Hub", url="https://opencrates.org/", bar=False, favicon="/favicon.svg"))
+    assert 'rel="icon" href="/favicon.svg"' in own and "oc-sitebar" not in own.split("</style>")[-1]
+    assert "oc-sitebar" not in design.with_design(chrome_page(), t).split("</style>")[-1]     # no site: no chrome
+
+
+def test_a_page_with_a_site_bar_needs_a_body():
+    with pytest.raises(ValueError, match="needs a <body>"):
+        design.with_design("<title>t</title><!--THEME-->", design.load(THEME), site=SITE)
+
+
+@pytest.mark.parametrize("mark,ok", [
+    ('<path d="M4 12h16"/><circle cx="12" cy="3" r="1.2" fill="currentColor"/>', True),
+    ('<g><rect x="5" y="8" width="14" height="11" rx="3"/></g>', True),
+    ('<script>alert(1)</script>', False), ('<path d="M1 1" onload="x()"/>', False), ('<image href="x.png"/>', False),
+    ("", False), (12, False), ('text outside a tag', False),
+])
+def test_a_mark_may_only_hold_svg_shapes(mark, ok):
+    problems = design.check(design.load({**THEME, "mark": mark}))
+    assert (not any("mark" in p for p in problems)) == ok, problems
+
+
+def test_a_theme_without_a_good_mark_gets_the_crate():
+    assert design.load(THEME).mark == design.icons.PATHS["crate"]
+    assert design.load({**THEME, "mark": "<script>x</script>"}).mark == design.icons.PATHS["crate"]
+
+
+def test_the_favicon_is_a_safe_data_url():
+    url = design.chrome.favicon('<path d="M4 12h16" stroke="currentColor"/>', "#B83E0C")
+    assert url.startswith("data:image/svg+xml,") and "<" not in url and '"' not in url and "%23B83E0C" in url
+    assert "currentColor" not in url and "%23fff" in url
+
+
+def test_the_reference_page_lists_a_theme_s_sizes_and_motion_apart_from_its_colors():
+    t = json.loads(json.dumps(THEME))
+    t["own"]["static"].update({"kiosk-target": "64px", "kiosk-ease": "cubic-bezier(.2, 1.6, .4, 1)"})
+    t["notes"]["kiosk-target"] = "Kid-sized"
+    html = design.page(design.load(t))
+    sizes = html[html.index("Test Crate sizes, shapes and motion"):]
+    sizes = sizes[:sizes.index("</table>")]
+    assert "--tc-kiosk-target</td><td><code>64px</code></td><td class=\"ref-note\">Kid-sized" in sizes
+    assert "--tc-kiosk-ease" in sizes and "--tc-screen" not in sizes and "--tc-sky" not in sizes
+
+
+@pytest.mark.parametrize("mark", ['<circle/data-test="x"/>', '<g><path d="M1 1"/></g><g>', '<path d="M1 1" style="x"/>',
+                                  '<path d="M1 1" fill="url(#x)"/>', '<a href="x"><path d="M1 1"/></a>', '<path d="M1 1"/>text'])
+def test_a_mark_that_an_html_parser_could_read_differently_is_refused(mark):
+    assert any("mark" in p for p in design.check(design.load({**THEME, "mark": mark})))
+
+
+def test_site_bar_links_must_stay_inside_the_site():
+    t = design.load(THEME)
+    for bad in ("javascript:void(0)", "https://elsewhere.example/", "//evil.example/x", "/abs"):
+        with pytest.raises(ValueError, match="path inside the site"):
+            design.with_design(chrome_page(), t, site=design.Site(name="T", url="https://opencrates.org/t/", links=[("x", bad)]))
+    with pytest.raises(ValueError, match="web address"):
+        design.with_design(chrome_page(), t, site=design.Site(name="T", url="https://opencrates.org/t/", home="javascript:x"))
+
+
+def test_chrome_reads_the_real_head_and_body_not_comments():
+    t = design.load(THEME)
+    page = ('<html><head><!-- template starts at <body> --><link rel=\'canonical\' href=\'/preferred\'>'
+            '<meta property="og:title" content="mine"><title>T</title></head>'
+            '<body data-label="A > B"><a href="#m" class="oc-skip">Skip</a><!--THEME--><!-- rel="icon" --></body></html>')
+    out = design.with_design(page, t, site=SITE, rel="guide/reindex.html")
+    assert out.count("canonical") == 1 and out.count("og:title") == 1
+    assert 'property="og:url" content="https://opencrates.org/test/guide/reindex.html"' in out
+    assert 'rel="icon" href="data:' in out and 'name="twitter:card"' in out
+    assert out.index('data-label="A > B">') < out.index("Skip</a>") < out.index('<nav class="oc-sitebar"')
+    assert "<!-- template starts at <body> -->" in out and out.index("<nav") > out.index("</head>")
+
+
+def test_equal_paths_mark_the_current_page_and_relative_favicons_follow_depth():
+    t = design.load(THEME)
+    site = design.Site(name="T", url="https://opencrates.org/t/", links=[("Build guide", "./guide/")], favicon="assets/i.svg")
+    out = design.with_design(chrome_page(), t, site=site, rel="guide/index.html")
+    assert 'aria-current="page">Build guide</a>' in out and 'rel="icon" href="../assets/i.svg"' in out

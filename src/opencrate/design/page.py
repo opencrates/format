@@ -8,6 +8,7 @@ The page is built with with_design, so it is also a test of the system: if a tok
 from __future__ import annotations
 
 import json
+import re
 from html import escape
 
 from . import FONTS_HREF, MARK, check, contrast, dtcg, pairs, resolved, unit_colors, with_design
@@ -214,7 +215,8 @@ GUIDE = """<div class="ocp-guide"><div class="oc-night" style="padding:var(--oc-
 <tr><td>Raspberry Pi 5, 4 GB<span class="model">The computer</span><span class="oc-tag oc-tag--warn">fit being tested</span></td><td></td><td class="num">$60.00</td></tr></tbody></table></div></div></details></div></div>"""
 
 
-def page(theme, kit=None, home: str = "../", repo: str = "https://github.com/opencrates/format", title: str | None = None) -> str:
+def page(theme, kit=None, home: str = "../", repo: str = "https://github.com/opencrates/format", title: str | None = None,
+         site=None) -> str:
     """The whole reference page for this theme (and its kit's unit colors), ready to write as design/index.html."""
     light, dark = resolved(theme, "light"), resolved(theme, "dark")
     name = theme.name
@@ -234,7 +236,17 @@ def page(theme, kit=None, home: str = "../", repo: str = "https://github.com/ope
 
     groups = "".join(f"<h3>{e(g['name'])}</h3>" + color_rows(g["tokens"]) for g in theme_groups(theme) if g["tokens"])
     own = ""
-    own_keys = [*theme.own.get("static", {}), *theme.own.get("light", {})]
+    all_own = [*theme.own.get("static", {}), *theme.own.get("light", {})]
+    colorish = lambda v: bool(re.fullmatch(r"#[0-9A-Fa-f]{6}|rgba?\(.*\)|transparent", v))  # noqa: E731
+    own_keys = [k for k in all_own if colorish(light[f"{theme.prefix}-{k}"]) or colorish(dark[f"{theme.prefix}-{k}"])]
+    other_keys = [k for k in all_own if k not in own_keys]
+    others = ""
+    if other_keys:
+        rows = "".join(f'<tr><td class="ref-name">--{e(theme.prefix)}-{e(k)}</td><td><code>{e(light[f"{theme.prefix}-{k}"])}</code></td>'
+                       f'<td class="ref-note">{e((theme.notes or {}).get(k, ""))}</td></tr>' for k in other_keys)
+        others = (f'<h3>{e(name)} sizes, shapes and motion</h3>'
+                  f'<div class="ref-card"><table class="ref-tbl"><thead><tr><th>Token</th><th>Value</th><th>Use</th></tr></thead>'
+                  f'<tbody>{rows}</tbody></table></div>')
     if own_keys:
         poss = "\u2019" if name.endswith("s") else "\u2019s"
         own = (f'<h3>{e(name)}{poss} own tokens</h3><p class="ref-note">Named --{e(theme.prefix)}-*. They hold what only this theme draws.</p>'
@@ -302,7 +314,7 @@ def page(theme, kit=None, home: str = "../", repo: str = "https://github.com/ope
         ("principles", "Principles", "Five rules every page keeps.",
          '<div class="oc-grid">' + "".join(f'<div class="oc-card"><h3>{e(t)}</h3><p class="ref-note">{e(b)}</p></div>' for t, b in PRINCIPLES) + "</div>"),
         ("color", "Color", "Semantic tokens: what a color is for, with its light and dark value. The Now column follows the toggle.",
-         groups + own + units + f'<h3>Palette</h3><p class="ref-note">The named colors the tokens are made from: the foundation’s are --oc-*, a theme’s own are under its prefix. Pages use the tokens above; only illustrations reach for these.</p><div class="ref-pal">{pal}</div>'),
+         groups + own + others + units + f'<h3>Palette</h3><p class="ref-note">The named colors the tokens are made from: the foundation’s are --oc-*, a theme’s own are under its prefix. Pages use the tokens above; only illustrations reach for these.</p><div class="ref-pal">{pal}</div>'),
         ("contrast", "Contrast", "Every pair a page puts together, in both modes, against WCAG 2.2 AA. <code>opencrate design check</code> fails the build on any Fails.",
          contrast_tbl),
         ("type", "Type", "Chakra Petch for titles and numbers, Nunito for reading, JetBrains Mono for labels and codes. Body text is 17px at 1.55.",
@@ -359,7 +371,7 @@ W3C design-tokens format: <a href="tokens.json">tokens.json</a>. Fonts: <a href=
 </body>
 </html>
 """
-    return with_design(html, theme)
+    return with_design(html, theme, site=site, rel="design/index.html")
 
 
 BP_NOTE = {"sm": "Phones: two-up grids go to one", "md": "Large phones: table cells tighten", "lg": "Tablets: six-across lists go to three",

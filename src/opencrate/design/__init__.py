@@ -27,6 +27,10 @@ import re
 from dataclasses import dataclass, field
 from pathlib import Path
 
+from html import unescape as html_unescape
+
+from . import chrome, icons
+from .chrome import Site
 from .toggle import CSS as TOGGLE_CSS
 from .toggle import JS as TOGGLE_JS
 from .toggle import MARK, TOGGLE
@@ -45,7 +49,7 @@ REF = re.compile(r"\{([a-z0-9-]+)\}")
 NAME = re.compile(r"[a-z0-9]+(-[a-z0-9]+)*")
 MODES = ("light", "dark")
 
-__all__ = ["page", "tokens_json", "icon", "Theme", "load", "css", "tokens_css", "head", "with_design", "check", "contrast", "resolved",
+__all__ = ["page", "tokens_json", "icon", "Site", "Theme", "load", "css", "tokens_css", "head", "with_design", "check", "contrast", "resolved",
            "dtcg", "undefined_tokens", "FONTS", "FONTS_HREF", "MARK", "TOGGLE", "TOGGLE_CSS", "TOGGLE_JS", "PATTERNS"]
 
 
@@ -65,6 +69,7 @@ class Theme:
     notes: dict = field(default_factory=dict)          # what each of the theme's own tokens is for (docs)
     problems: list = field(default_factory=list)      # what loading found wrong; check() reports them
     source: str = ""
+    mark: str = ""                                     # the crate's icon, SVG shapes on the 24px grid (favicon, site bar)
 
 
 def _read(path: Path | str | dict) -> dict:
@@ -93,7 +98,7 @@ def load(theme: Path | str | dict | None = None) -> Theme:
     problems = []
     base_groups = set(base["scales"])
     for k in t:
-        if k not in {"name", "slug", "about", "prefix", "palette", "modes", "own", "contrast", "units", "scales", "notes", "$comment"}:
+        if k not in {"name", "slug", "about", "prefix", "palette", "modes", "own", "contrast", "units", "scales", "notes", "mark", "$comment"}:
             problems.append(f"theme: unknown field {k!r}")
     scales = copy.deepcopy(base["scales"])
     for group, values in (t.get("scales") or {}).items():
@@ -123,6 +128,8 @@ def load(theme: Path | str | dict | None = None) -> Theme:
                               or prefix in RESERVED_PREFIXES | base_groups):
         problems.append("theme: prefix should be a short lowercase word of its own (2 to 8 letters), like sw; "
                         "oc and the names of token groups are taken")
+    if "mark" in t:
+        problems += chrome.mark_problems(t["mark"])
     for k in t.get("palette") or {}:
         if k in base["modes"]["light"] or not NAME.fullmatch(str(k)):
             problems.append(f"theme: palette color {k!r} needs a name of its own (lowercase words joined by -), "
@@ -135,6 +142,7 @@ def load(theme: Path | str | dict | None = None) -> Theme:
                  prefix=prefix or "x", palette={**base["palette"], **(t.get("palette") or {})}, modes=modes,
                  scales=scales, breakpoints=base["breakpoints"], units={**base["units"], **(t.get("units") or {})},
                  contrast=base["contrast"] + list(t.get("contrast") or []), own=own, notes=dict(t.get("notes") or {}),
+                 mark=chrome.clean_mark(t["mark"]) if not chrome.mark_problems(t.get("mark")) else icons.PATHS["crate"],
                  problems=problems,
                  source=str(theme) if isinstance(theme, (str, Path)) else "")
 
@@ -254,16 +262,28 @@ def head(theme: Theme, patterns=()) -> str:
     return f"{FONTS}<style>{css(theme, patterns)}</style><script>{TOGGLE_JS}</script>"
 
 
-def with_design(page: str, theme: Theme) -> str:
+def with_design(page: str, theme: Theme, site: "chrome.Site | None" = None, rel: str = "index.html") -> str:
     """The page with the system in its head (just before the <title>) and the toggle where its <!--THEME--> mark is.
-    A page asks for a pattern's CSS with a <!--oc:pattern:NAME--> mark anywhere in it."""
+    A page asks for a pattern's CSS with a <!--oc:pattern:NAME--> mark anywhere in it.
+
+    With a `site` (chrome.Site), the page also gets the shared chrome: a favicon from the theme's mark, the
+    description, canonical address and link preview it lacks, and the site bar at the top. `rel` is the page's
+    path inside the site, for its links and its address."""
     if page.count(MARK) != 1:
         raise ValueError(f"a page needs exactly one {MARK} for the light/dark toggle; this one has {page.count(MARK)}")
     if "<title" not in page:
         raise ValueError("a page needs a <title> in its head; the design system goes just before it")
     patterns = tuple(dict.fromkeys(PATTERN_MARK.findall(page)))
     page = PATTERN_MARK.sub("", page)
-    return page.replace("<title", head(theme, patterns) + "<title", 1).replace(MARK, TOGGLE, 1)
+    extra = ""
+    if site is not None:
+        m = re.search(r"<title[^>]*>(.*?)</title>", page, re.S)
+        title = html_unescape(m.group(1)).strip() if m else site.name
+        icon = chrome.favicon(theme.mark, resolved(theme, "light")["accent-ink"])
+        extra = chrome.head_tags(page, site, rel, title, icon)
+        if site.bar:
+            page = chrome.add_bar(page, chrome.bar(site, rel, theme.mark))
+    return page.replace("<title", extra + head(theme, patterns) + "<title", 1).replace(MARK, TOGGLE, 1)
 
 
 # ---- contrast (WCAG 2.2) ----

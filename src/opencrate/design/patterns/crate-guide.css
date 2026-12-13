@@ -2,6 +2,7 @@
    your kid builds" pair and the year strip, the monthly rhythm, then box by box with one order per store.
    Scoped to <body class="ocp-guide">; a page asks for it with <!--oc:pattern:crate-guide-->. Tokens only. */
 .ocp-guide { overflow-x: clip; }
+.ocp-guide .oc-sitebar__in { max-width: var(--oc-layout-wrap); }        /* the bar lines up with the column */
 .ocp-guide * { min-width: 0; }
 .ocp-guide .head { display: grid; gap: var(--oc-space-3); margin-bottom: var(--oc-space-6); }
 .ocp-guide .topline { display: flex; justify-content: space-between; align-items: center; gap: var(--oc-space-3); }

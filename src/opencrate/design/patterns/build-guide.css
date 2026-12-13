@@ -4,7 +4,8 @@
    <!--oc:pattern:build-guide-->. Tokens only. */
 .ocp-build p { margin-block: 1em; }        /* reading pages keep paragraph space; the base sets none */
 .ocp-build .wrap { max-width: 860px; margin: 0 auto; padding: var(--oc-space-7) var(--oc-space-4) 64px; }
-.ocp-build .nav { display: flex; justify-content: space-between; align-items: center; gap: var(--oc-space-3); flex-wrap: wrap; }
+.ocp-build .oc-sitebar__in { max-width: 860px; padding-inline: var(--oc-space-4); }   /* lined up with the column */
+.ocp-build .nav { display: flex; justify-content: flex-end; align-items: center; gap: var(--oc-space-3); flex-wrap: wrap; }
 .ocp-build h1, .ocp-build h2, .ocp-build h3 { line-height: 1.15; }
 .ocp-build h1 { font-size: 40px; }
 .ocp-build h2 { font-size: var(--oc-text-3xl); margin-top: var(--oc-space-8); }

@@ -116,6 +116,28 @@
 .oc-icon--md { width: var(--oc-icon-md); height: var(--oc-icon-md); }
 .oc-icon--xl { width: var(--oc-icon-xl); height: var(--oc-icon-xl); }
 
+/* ---- site bar: the hub, the crate and its pages, at the top of every crate page (chrome.py writes it) ---- */
+.oc-sitebar { background: var(--oc-surface); border-bottom: var(--oc-border-hair) solid var(--oc-line); font-size: var(--oc-text-md);
+  line-height: 1.2; position: relative; z-index: var(--oc-z-raised); }
+.oc-sitebar__in { max-width: var(--oc-layout-wrap-wide); margin: 0 auto; padding-inline: var(--oc-layout-gutter); display: flex;
+  align-items: center; gap: 0 var(--oc-space-3); flex-wrap: wrap; }
+.oc-sitebar a { color: var(--oc-ink-muted); text-decoration: none; display: inline-flex; align-items: center; gap: 6px;
+  min-height: var(--oc-target-min); font-weight: var(--oc-weight-bold); }
+.oc-sitebar a:hover { color: var(--oc-ink); }
+.oc-sitebar .oc-sitebar__crate { color: var(--oc-ink); font-family: var(--oc-font-display); font-size: var(--oc-text-base); }
+.oc-sitebar__crate .oc-mark { color: var(--oc-accent-ink); }
+.oc-sitebar__hub { justify-content: center; min-width: var(--oc-target-min); }
+.oc-sitebar a:focus-visible { outline-offset: -3px; border-radius: var(--oc-radius-xs); }   /* inside the bar, so a scrolling list never clips it */
+.oc-sitebar__sep { color: var(--oc-ink-muted); opacity: .6; }
+.oc-sitebar__links { display: flex; gap: 0 var(--oc-space-5); list-style: none; margin: 0 0 0 auto; padding: 0 var(--oc-space-1); overflow-x: auto;
+  scrollbar-width: none; }
+.oc-sitebar__links a[aria-current=page] { color: var(--oc-ink); box-shadow: inset 0 -3px 0 var(--oc-accent); }
+@media (max-width: 640px) {
+  .oc-sitebar__hub span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  .oc-sitebar__links { margin-left: 0; flex-basis: 100%; gap: 0 var(--oc-space-4); }
+}
+@media print { .oc-sitebar { display: none !important; } }
+
 /* ---- page footer ---- */
 .oc-footer { padding: 28px 0 48px; color: var(--oc-ink-muted); font-size: var(--oc-text-md); border-top: var(--oc-border-hair) solid var(--oc-line); }
 .oc-footer p + p { margin-top: var(--oc-space-2); }

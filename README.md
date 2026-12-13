@@ -44,7 +44,7 @@ Pin a release as a dev dependency, so every crate moves to a new version on purp
 
 ```toml
 [dependency-groups]
-dev = ["opencrate @ git+https://github.com/opencrates/format@v1.2.0"]
+dev = ["opencrate @ git+https://github.com/opencrates/format@v1.3.0"]
 ```
 
 In CI, before building the site:
@@ -68,6 +68,11 @@ the new check against the crate, so a new rule shows up as a failing pull reques
 `spec:` in crate.yaml only changes for a change that could break a crate that passed before.
 
 ## Changes
+
+**1.3.0.** Site chrome (`opencrate.design.chrome`, DESIGN.md "Site chrome"): with a `design.Site`, `with_design` gives
+every page a favicon from the theme's new `mark`, the description, canonical address and link preview it lacks, and
+the site bar (the hub, the crate and its pages). The build guide's own breadcrumb is gone; the bar replaces it. No
+change to `spec` or to any kit check.
 
 **1.2.0.** The Open Crates design system (DESIGN.md): `opencrate.design` with the foundation's tokens, base styles,
 components, the crate-guide pattern, a shared icon set, the light/dark toggle (moved here from each crate's
