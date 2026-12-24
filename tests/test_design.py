@@ -65,7 +65,7 @@ def test_css_uses_only_tokens_that_exist():
     defined = set(re.findall(r"--([a-z0-9-]+):", design.tokens_css(design.load())))
     for f in CSS_FILES:
         used = set(re.findall(r"var\(--([a-z0-9-]+)", f.read_text()))
-        missing = {u for u in used if u not in defined and u not in {"c", "s", "d", "oc-grid-min"}}
+        missing = {u for u in used if u not in defined and u not in {"c", "s", "d", "mission", "oc-grid-min"}}
         assert not missing, f"{f.name} uses undefined tokens: {sorted(missing)}"
 
 
@@ -667,3 +667,26 @@ def test_equal_paths_mark_the_current_page_and_relative_favicons_follow_depth():
     site = design.Site(name="T", url="https://opencrates.org/t/", links=[("Build guide", "./guide/")], favicon="assets/i.svg")
     out = design.with_design(chrome_page(), t, site=site, rel="guide/index.html")
     assert 'aria-current="page">Build guide</a>' in out and 'rel="icon" href="../assets/i.svg"' in out
+
+
+def test_the_mission_book_prints_light_with_the_missions_color():
+    css = design.PATTERNS["mission-book"].read_text()
+    assert ".ocp-book { --mission: var(--oc-print-accent); }" in css
+    num = re.findall(r"\.ocp-book \.bstep \.num \{[^}]*\}", css)
+    assert num and all("border: 2px solid var(--mission)" in r and "color-mix(in srgb, var(--mission) 18%" in r for r in num)
+    # nothing in the book (print rules included) paints a solid dark circle again
+    assert not re.search(r"\.bstep \.num[^{]*\{[^}]*background:\s*var\(--oc-print-ink\)", css)
+    for sel in (r"\.ocp-book \.bstep \.check", r"\.ocp-book th"):
+        assert re.search(sel + r" \{[^}]*color-mix\(in srgb, var\(--mission\) (\d+)%", css), sel
+    assert "border: 1.5px solid var(--mission)" in re.search(r"\.ocp-book \.boxes li::before \{[^}]*\}", css)[0]
+    assert "color-mix(in srgb, var(--mission) 55%" in re.search(r"\.ocp-book \.page h2 \{[^}]*\}", css)[0]
+    # every use of the mission color is a border, or a tint of at most 20% mixed with paper: never a solid area
+    for decl in re.findall(r"([a-z-]+):\s*([^;}]*var\(--mission\)[^;}]*)", css):
+        prop, value = decl
+        if prop.startswith("border"):
+            continue
+        if prop == "background":
+            pct = re.findall(r"var\(--mission\) (\d+)%", value)
+            assert "color-mix" in value and pct and all(int(x) <= 20 for x in pct), (prop, value)
+            assert value.count("color-mix") == value.count("var(--oc-print-paper))"), (prop, value)   # mixed with paper, not black
+    assert not re.search(r"\.ocp-book \.page h2 \{[^}]*border-bottom:[^;}]*(#|black)", css)

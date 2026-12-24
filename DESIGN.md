@@ -218,6 +218,12 @@ crates sized by cost), stat tiles, the monthly rhythm, then box by box, each one
 tested" tags, the budget cards and the "under the hood" details. Its markup is in each crate's
 `site/templates/crate.html` and `tools/build_site.py`; its look is here, so a fix reaches every crate.
 
+**Mission book** (`<!--oc:pattern:mission-book-->`, scoped to an element with class `ocp-book`): the printable booklet,
+5.5 x 8.5 inch pages shown as paper on screen and printed folded or as single sheets. Paper stays paper in dark mode.
+Color is light and outlined because it is printed on home inkjets: the crate's accent, or the mission's color when the
+book sets `--mission` on its `.ocp-book` element, only draws outlines, rules and light tints, never a solid area.
+Each crate adds its own pieces (a cover picture, a print log) in its own style block.
+
 ## Accessibility checklist
 
 - Contrast as above, in both modes; checked by `opencrate design check`.

@@ -44,7 +44,7 @@ Pin a release as a dev dependency, so every crate moves to a new version on purp
 
 ```toml
 [dependency-groups]
-dev = ["opencrate @ git+https://github.com/opencrates/format@v1.3.0"]
+dev = ["opencrate @ git+https://github.com/opencrates/format@v1.4.0"]
 ```
 
 In CI, before building the site:
@@ -68,6 +68,13 @@ the new check against the crate, so a new rule shows up as a failing pull reques
 `spec:` in crate.yaml only changes for a change that could break a crate that passed before.
 
 ## Changes
+
+**1.4.0.** The mission-book pattern prints light: step numbers are outlined circles with a light tint instead of solid
+dark ones, check lines and table headings take a light tint, tick boxes and section rules are drawn in the mission's
+color, and a book can set `--mission` on its `.ocp-book` element (it defaults to the crate's accent). It came from
+Skywave's Mission 1 book, which found that dark areas soak a home inkjet's paper. A crate that already builds a mission
+book gets the new look by moving to this tag; one that colors its own book keeps its rules, which win. No change to
+`spec` or to any kit check.
 
 **1.3.0.** Site chrome (`opencrate.design.chrome`, DESIGN.md "Site chrome"): with a `design.Site`, `with_design` gives
 every page a favicon from the theme's new `mark`, the description, canonical address and link preview it lacks, and

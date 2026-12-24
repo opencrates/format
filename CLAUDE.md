@@ -12,3 +12,7 @@ Rules:
 - Words: a grown-up makes the crate (orders, prints, packs); the kid builds what's in it; someone designs a crate.
 - No family's location, names or contact details anywhere, including test fixtures.
 - Validate before handing anything back: `uv run pytest --cov=opencrate`, plus the crates' suites as above.
+- Never break a real file to see if a test notices, not even for a moment: other sessions and reviewers test the same
+  folder. Make the break in a copy of the repo (Skywave's `tools/try_breaks.py` does this) and throw the copy away.
+- A stuck test ends the whole pytest run after 120 seconds (`pytest-timeout`, thread method). Fix the stuck one first:
+  tests that failed earlier in that run show only as an `F`.
